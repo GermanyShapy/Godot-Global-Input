@@ -158,6 +158,16 @@ elif platform.startswith("mac"):
 
     env.Append(CXXFLAGS=["-std=c++17", "-O2", "-fPIC"])
 
+    # Mirror the flags godot-cpp builds its own macOS libraries with: it defines
+    # MACOS_ENABLED, plus HOT_RELOAD_ENABLED for template_debug. wrapped.hpp turns
+    # thread_local off for that combination (upstream godot-cpp #1594), so an
+    # extension compiled without the same defines references a TLS wrapper the
+    # library never emits, and the editor's dlopen fails with "symbol not found
+    # in flat namespace '__ZTW...constructing_extension_class_nameE'".
+    env.Append(CPPDEFINES=["MACOS_ENABLED", "UNIX_ENABLED"])
+    if build_type == "debug":
+        env.Append(CPPDEFINES=["HOT_RELOAD_ENABLED"])
+
     # This file drives the compiler directly, so scons' own -arch handling is
     # bypassed: without forwarding it explicitly a "universal" build would
     # silently produce a host-only binary under a universal name.
