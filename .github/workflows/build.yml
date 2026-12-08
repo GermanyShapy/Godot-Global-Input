@@ -53,7 +53,10 @@ jobs:
 
   macos:
     name: macOS universal
-    runs-on: macos-latest
+    # macos-latest is arm64 now, and those runners are capacity-starved (jobs sit
+    # 15 minutes and die unacquired). The Intel image builds the same universal
+    # binaries: clang there cross-architects arm64 objects with -arch.
+    runs-on: macos-15-intel
     steps:
       - name: Checkout
         uses: actions/checkout@v4
